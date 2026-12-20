@@ -1,0 +1,167 @@
+
+Discarded input sections
+
+ .group         0x00000000        0xc build/startup.o
+ .group         0x00000000        0xc build/startup.o
+ .text          0x00000000        0x0 build/startup.o
+ .data          0x00000000        0x0 build/startup.o
+ .bss           0x00000000        0x0 build/startup.o
+ .group         0x00000000        0xc build/main.o
+ .group         0x00000000        0xc build/main.o
+ .group         0x00000000        0xc build/main.o
+ .group         0x00000000        0xc build/main.o
+ .text          0x00000000        0x0 build/main.o
+ .data          0x00000000        0x0 build/main.o
+ .bss           0x00000000        0x0 build/main.o
+ .debug_macro   0x00000000      0xa5a build/main.o
+ .debug_macro   0x00000000      0x34e build/main.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x08000000         0x00080000         xr
+RAM              0x20000000         0x00020000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD build/startup.o
+LOAD build/main.o
+LOAD c:/program files (x86)/gnu arm embedded toolchain/10 2021.10/bin/../lib/gcc/arm-none-eabi/10.3.1/thumb/v7e-m/nofp\libgcc.a
+                0x20020000                _estack = (ORIGIN (RAM) + LENGTH (RAM))
+                0x08000000                . = ORIGIN (FLASH)
+
+.vectors        0x08000000      0x1c4
+                0x08000000                . = ALIGN (0x200)
+ *(.vectors)
+ .vectors       0x08000000      0x1c4 build/startup.o
+                0x08000000                vector_table
+
+.text           0x080001c4       0xa4
+ *(.text*)
+ .text.Default_Handler
+                0x080001c4        0x4 build/startup.o
+                0x080001c4                Default_Handler
+ .text.Reset_Handler
+                0x080001c8       0x44 build/startup.o
+                0x080001c8                Reset_Handler
+ .text.delay    0x0800020c       0x16 build/main.o
+ *fill*         0x08000222        0x2 
+ .text.main     0x08000224       0x44 build/main.o
+                0x08000224                main
+
+.glue_7         0x08000268        0x0
+ .glue_7        0x08000268        0x0 linker stubs
+
+.glue_7t        0x08000268        0x0
+ .glue_7t       0x08000268        0x0 linker stubs
+
+.vfp11_veneer   0x08000268        0x0
+ .vfp11_veneer  0x08000268        0x0 linker stubs
+
+.v4_bx          0x08000268        0x0
+ .v4_bx         0x08000268        0x0 linker stubs
+
+.iplt           0x08000268        0x0
+ .iplt          0x08000268        0x0 build/startup.o
+
+.rel.dyn        0x08000268        0x0
+ .rel.iplt      0x08000268        0x0 build/startup.o
+
+.rodata
+ *(.rodata*)
+
+.data           0x20000000        0x0 load address 0x08000268
+                0x20000000                . = ALIGN (0x4)
+                0x20000000                _sdata = .
+ *(.data*)
+                0x20000000                . = ALIGN (0x4)
+                0x20000000                _edata = .
+                0x08000268                _sidata = LOADADDR (.data)
+
+.igot.plt       0x20000000        0x0 load address 0x08000268
+ .igot.plt      0x20000000        0x0 build/startup.o
+
+.bss            0x20000000        0x0 load address 0x08000268
+                0x20000000                . = ALIGN (0x4)
+                0x20000000                _sbss = .
+ *(.bss*)
+                0x20000000                . = ALIGN (0x4)
+                0x20000000                _ebss = .
+                0x20000000                . = ALIGN (0x8)
+                0x20000000                _end = .
+                0x2001f800                _stack_limit = (_estack - 0x800)
+                0x00000001                ASSERT ((_end <= _stack_limit), RAM overflow, there is less than 2 KiB for the stack)
+OUTPUT(build/firmware.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x52a
+ .debug_info    0x00000000      0x1c0 build/startup.o
+ .debug_info    0x000001c0      0x36a build/main.o
+
+.debug_abbrev   0x00000000      0x2cd
+ .debug_abbrev  0x00000000      0x125 build/startup.o
+ .debug_abbrev  0x00000125      0x1a8 build/main.o
+
+.debug_loc      0x00000000      0x11b
+ .debug_loc     0x00000000       0x93 build/startup.o
+ .debug_loc     0x00000093       0x88 build/main.o
+
+.debug_aranges  0x00000000       0x50
+ .debug_aranges
+                0x00000000       0x28 build/startup.o
+ .debug_aranges
+                0x00000028       0x28 build/main.o
+
+.debug_ranges   0x00000000       0x48
+ .debug_ranges  0x00000000       0x30 build/startup.o
+ .debug_ranges  0x00000030       0x18 build/main.o
+
+.debug_macro    0x00000000      0xe4a
+ .debug_macro   0x00000000       0x24 build/startup.o
+ .debug_macro   0x00000024      0xa5a build/startup.o
+ .debug_macro   0x00000a7e      0x34e build/startup.o
+ .debug_macro   0x00000dcc       0x4c build/main.o
+ .debug_macro   0x00000e18       0x22 build/main.o
+ .debug_macro   0x00000e3a       0x10 build/main.o
+
+.debug_line     0x00000000      0x2d3
+ .debug_line    0x00000000      0x13a build/startup.o
+ .debug_line    0x0000013a      0x199 build/main.o
+
+.debug_str      0x00000000     0x38f0
+ .debug_str     0x00000000     0x3684 build/startup.o
+                               0x37f4 (size before relaxing)
+ .debug_str     0x00003684      0x26c build/main.o
+                               0x39c7 (size before relaxing)
+
+.comment        0x00000000       0x49
+ .comment       0x00000000       0x49 build/startup.o
+                                 0x4a (size before relaxing)
+ .comment       0x00000049       0x4a build/main.o
+
+.ARM.attributes
+                0x00000000       0x2e
+ .ARM.attributes
+                0x00000000       0x2e build/startup.o
+ .ARM.attributes
+                0x0000002e       0x2e build/main.o
+
+.debug_frame    0x00000000       0x78
+ .debug_frame   0x00000000       0x38 build/startup.o
+ .debug_frame   0x00000038       0x40 build/main.o
+
+Cross Reference Table
+
+Symbol                                            File
+Default_Handler                                   build/startup.o
+Reset_Handler                                     build/startup.o
+_ebss                                             build/startup.o
+_edata                                            build/startup.o
+_estack                                           build/startup.o
+_sbss                                             build/startup.o
+_sdata                                            build/startup.o
+_sidata                                           build/startup.o
+main                                              build/main.o
+                                                  build/startup.o
+vector_table                                      build/startup.o

@@ -1,0 +1,72 @@
+# Bare-metal build for the NUCLEO-F446RE (STM32F446RE).
+# Run `make` from this directory, or use: make -C firmware/stm32f446re
+
+PROJECT := firmware
+BUILD_DIR := build
+
+CC := arm-none-eabi-gcc
+OBJCOPY := arm-none-eabi-objcopy
+SIZE := arm-none-eabi-size
+PROGRAMMER ?= STM32_Programmer_CLI.exe
+
+ELF := $(BUILD_DIR)/$(PROJECT).elf
+BIN := $(BUILD_DIR)/$(PROJECT).bin
+MAP := $(BUILD_DIR)/$(PROJECT).map
+
+STARTUP_SOURCE := Core/Inc/startup.c
+MAIN_SOURCE := src/main.c
+STARTUP_OBJECT := $(BUILD_DIR)/startup.o
+MAIN_OBJECT := $(BUILD_DIR)/main.o
+OBJECTS := $(STARTUP_OBJECT) $(MAIN_OBJECT)
+
+ARCH_FLAGS := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
+CPPFLAGS := -ICore/Inc
+CFLAGS := -std=gnu11 $(ARCH_FLAGS) \
+          -ffreestanding -fno-builtin -fno-common \
+          -ffunction-sections -fdata-sections \
+          -Og -g3 -Wall -Wextra -Wpedantic
+LDFLAGS := -T linker.ld -nostdlib \
+           -Wl,--gc-sections -Wl,-Map=$(MAP) -Wl,--cref
+LDLIBS := -lgcc
+
+.PHONY: all elf bin flash erase clean help
+
+all: bin
+
+elf: $(ELF)
+
+bin: $(BIN)
+
+$(BUILD_DIR):
+	@cmd /c if not exist "$(BUILD_DIR)" mkdir "$(BUILD_DIR)"
+
+$(STARTUP_OBJECT): $(STARTUP_SOURCE) linker.ld | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(MAIN_OBJECT): $(MAIN_SOURCE) Core/Inc/stm32f4_gpio.h Core/Inc/stm32f4_rcc.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(ELF): $(OBJECTS) linker.ld | $(BUILD_DIR)
+	$(CC) $(ARCH_FLAGS) $(OBJECTS) $(LDFLAGS) $(LDLIBS) -o $@
+	$(SIZE) $@
+
+$(BIN): $(ELF)
+	$(OBJCOPY) -O binary $< $@
+
+# Flash and verify through the Nucleo board's onboard ST-LINK.
+flash: $(BIN)
+	$(PROGRAMMER) -c port=SWD -w "$(BIN)" 0x08000000 -v -rst
+
+# Deliberately separate from `flash`: this erases the target MCU's full flash.
+erase:
+	$(PROGRAMMER) -c port=SWD -e all
+
+clean:
+	@cmd /c if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"
+
+help:
+	@echo make        Build build/firmware.elf and build/firmware.bin
+	@echo make elf    Build only the ELF file
+	@echo make flash  Build, flash, verify, and reset the Nucleo board
+	@echo make erase  Erase the target MCU's full flash
+	@echo make clean  Remove build output
