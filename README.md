@@ -12,6 +12,7 @@ A bare-metal STM32 project that will use an accelerometer to tell when a laundry
 - **I2C and serial (F446RE only):** a blocking I2C1 driver and a transmit-only USART2 driver
 - **Wiring:** [`hardware/README.md`](hardware/README.md)
 - **Why things are the way they are:** [`docs/decisions`](docs/decisions)
+- **[Detector logic](firmware/detector):** the vibration measurement and washer state machine, not connected to the firmware yet
 
 | Board | Folder |
 | --- | --- |
@@ -34,6 +35,8 @@ make -C firmware/stm32f446re flash
 - [ ] Serial output (written, not yet tested on a board)
 - [ ] ADXL345 accelerometer driver
 - [ ] Record vibration data from a real washer
-- [ ] Detect when a load is done
+- [x] Washer state machine, tested with made-up data
+- [ ] Set its thresholds from the recordings and run it on the board
+- [ ] Send an alert when a load is done
 
 See the [full plan](docs/plans/stm32-adxl345-port.md) for details.
