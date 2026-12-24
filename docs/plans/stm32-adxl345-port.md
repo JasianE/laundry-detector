@@ -35,9 +35,9 @@ Before adding executable STM32 firmware, record these facts in
 2. **Board bring-up** — configure clock and GPIO, then prove the chosen LED or
    test pin toggles. For STM32L5, use the ported GPIO helper only after its
    exact package/pin is confirmed.
-3. **Bus layer** — implement blocking SPI first (recommended for the ADXL345
-   breakout), or I2C if the board is strapped for it. Test the bus with a
-   logic analyzer or debugger before writing the driver.
+3. **Bus layer** — blocking I2C1, chosen over SPI
+   ([why](../decisions/i2c.md)). Written for the F446RE; confirm it on the board
+   before writing the driver.
 4. **ADXL345 driver** — keep it platform-neutral behind `read`, `write`, and
    delay/callback operations. Implement device-ID validation, reset/default
    configuration, range/rate setup, measurement mode, raw XYZ burst reads,
