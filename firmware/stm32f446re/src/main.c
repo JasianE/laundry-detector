@@ -3,6 +3,7 @@
 
 #include "i2c.h"
 #include "stm32f4_gpio.h"
+#include "uart.h"
 
 #define LED_PORT 0U  /* GPIOA */
 #define LED_PIN  5U  /* NUCLEO-F446RE green LD2 */
@@ -15,7 +16,9 @@
 #define ADXL345_DATAX0        0x32U
 
 /*
- * I2C bring-up test. Watch this struct in a debugger, or use the LED:
+ * I2C bring-up test. Results go to the serial port (115200 baud) as x,y,z in raw
+ * counts, about 10 lines a second. Lines starting with # are messages.
+ * You can also watch this struct in a debugger, or use the LED:
  *   solid       the ADXL345 is answering
  *   fast blink  nobody answers at 0x53 (I2C_NACK)
  *   slow blink  any other failure
@@ -75,9 +78,40 @@ static i2c_status read_sensor(void) {
     return status;
 }
 
+static void print_reading(void) {
+    uart2_write_int(i2c_test.x);
+    uart2_write(",");
+    uart2_write_int(i2c_test.y);
+    uart2_write(",");
+    uart2_write_int(i2c_test.z);
+    uart2_write("\r\n");
+}
+
+static void print_failure(i2c_status status) {
+    switch (status) {
+    case I2C_OK:
+        uart2_write("# wrong device ID: ");
+        uart2_write_int(i2c_test.device_id);
+        uart2_write(", expected 229\r\n");
+        break;
+    case I2C_NACK:
+        uart2_write("# no answer from the ADXL345 at 0x53\r\n");
+        break;
+    case I2C_TIMEOUT:
+        uart2_write("# I2C timeout\r\n");
+        break;
+    default:
+        uart2_write("# I2C bus error\r\n");
+        break;
+    }
+}
+
 int main(void) {
     stm32f4_gpio_enable_clock(LED_PORT);
     stm32f4_gpio_set_mode(LED_PORT, LED_PIN, STM32F4_GPIO_OUTPUT);
+
+    uart2_init();
+    uart2_write("# laundry detector: x,y,z in raw counts, 256 per g\r\n");
 
     (void)i2c1_init(); /* A failure here shows up in the first read. */
 
@@ -88,11 +122,13 @@ int main(void) {
         if (status == I2C_OK && i2c_test.device_id == ADXL345_DEVID_VALUE) {
             i2c_test.good_reads++;
             set_led(true);
-            delay(10000U);
+            print_reading();
+            delay(160000U); /* About 0.1 s */
             continue;
         }
 
         i2c_test.bad_reads++;
+        print_failure(status);
         blink(status == I2C_NACK ? 80000U : 500000U);
         if (status != I2C_OK && status != I2C_NACK) {
             (void)i2c1_init();

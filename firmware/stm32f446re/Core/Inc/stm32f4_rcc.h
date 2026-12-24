@@ -27,6 +27,7 @@ struct stm32f4_rcc {
 _Static_assert(offsetof(struct stm32f4_rcc, AHB1ENR) == 0x30U, "RCC layout");
 _Static_assert(offsetof(struct stm32f4_rcc, APB1ENR) == 0x40U, "RCC layout");
 
-#define STM32F4_RCC_APB1ENR_I2C1EN (1UL << 21)
+#define STM32F4_RCC_APB1ENR_USART2EN (1UL << 17)
+#define STM32F4_RCC_APB1ENR_I2C1EN   (1UL << 21)
 
 #define STM32F4_RCC ((struct stm32f4_rcc *)(uintptr_t)0x40023800UL)

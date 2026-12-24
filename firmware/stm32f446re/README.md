@@ -9,8 +9,13 @@ the result on PA5, the board's green LD2 LED:
 | Fast blink | Nothing answers at address 0x53. Check the wiring |
 | Slow blink | Timeout, bus error, or an unexpected ID |
 
-For details, watch `i2c_test` in a debugger. The I2C functions are declared in
-`src/i2c.h`. Wiring is in [`hardware/README.md`](../../hardware/README.md).
+It also prints readings over the USB cable. Open the ST-LINK's COM port in a
+serial terminal at 115200 baud, 8 data bits, no parity, 1 stop bit. Each line is
+`x,y,z` in raw counts (256 per g), about 10 a second. Lines starting with `#`
+are messages.
+
+The I2C functions are declared in `src/i2c.h` and the serial ones in
+`src/uart.h`. You can also watch `i2c_test` in a debugger. Wiring is in [`hardware/README.md`](../../hardware/README.md).
 
 Build with `make -C firmware/stm32f446re`; use `make -C firmware/stm32f446re flash` to program through the Nucleo board's onboard ST-LINK.
 
