@@ -12,6 +12,7 @@ A bare-metal STM32 project that will use an accelerometer to tell when a laundry
 - **I2C and serial (F446RE only):** a blocking I2C1 driver and a transmit-only USART2 driver
 - **[ADXL345 driver](firmware/adxl345):** sets up the accelerometer and reads it. It works on any board
 - **Wiring:** [`hardware/README.md`](hardware/README.md)
+- **[Recording a wash](docs/recording.md):** how to save a full load's readings to a file
 - **How it all fits together:** [`docs/architecture`](docs/architecture), with a diagram, the current API, and what's still needed
 - **Why things are the way they are:** [`docs/decisions`](docs/decisions)
 - **[Detector logic](firmware/detector):** the vibration measurement and washer state machine, not connected to the firmware yet
@@ -29,6 +30,8 @@ You need `make`, the Arm GNU toolchain, and STM32CubeProgrammer on your PATH. Th
 make -C firmware/stm32f446re
 make -C firmware/stm32f446re flash
 ```
+
+The green LED turns solid when readings are arriving. To see them, open the board's COM port in a serial terminal such as PuTTY at 115200 baud. To save a whole load to a file, follow [Recording a wash](docs/recording.md).
 
 ## Roadmap
 
