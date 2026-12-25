@@ -1,5 +1,11 @@
 # STM32 + ADXL345 port plan
 
+**Progress (2026-12-25):** steps 1 to 4 below are done on the NUCLEO-F446RE. In
+step 5, the device ID, a still sensor and the data rate are checked; axis directions
+are not. In step 6, the state machine is written but needs
+[recordings](../recording.md). What's left is in
+[What's needed](../architecture/whats-needed.md).
+
 ## Current baseline
 
 The prior `ADXL345-Bare-Metal-Driver` repository did not contain an ADXL345

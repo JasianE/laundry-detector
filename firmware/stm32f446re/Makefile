@@ -17,14 +17,19 @@ STARTUP_SOURCE := Core/Inc/startup.c
 MAIN_SOURCE := src/main.c
 I2C_SOURCE := src/i2c.c
 UART_SOURCE := src/uart.c
+TIME_SOURCE := src/time.c
+ADXL345_SOURCE := ../adxl345/adxl345.c
 STARTUP_OBJECT := $(BUILD_DIR)/startup.o
 MAIN_OBJECT := $(BUILD_DIR)/main.o
 I2C_OBJECT := $(BUILD_DIR)/i2c.o
 UART_OBJECT := $(BUILD_DIR)/uart.o
-OBJECTS := $(STARTUP_OBJECT) $(MAIN_OBJECT) $(I2C_OBJECT) $(UART_OBJECT)
+TIME_OBJECT := $(BUILD_DIR)/time.o
+ADXL345_OBJECT := $(BUILD_DIR)/adxl345.o
+OBJECTS := $(STARTUP_OBJECT) $(MAIN_OBJECT) $(I2C_OBJECT) $(UART_OBJECT) \
+           $(TIME_OBJECT) $(ADXL345_OBJECT)
 
 ARCH_FLAGS := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
-CPPFLAGS := -ICore/Inc
+CPPFLAGS := -ICore/Inc -I../adxl345
 CFLAGS := -std=gnu11 $(ARCH_FLAGS) \
           -ffreestanding -fno-builtin -fno-common \
           -ffunction-sections -fdata-sections \
@@ -47,13 +52,19 @@ $(BUILD_DIR):
 $(STARTUP_OBJECT): $(STARTUP_SOURCE) linker.ld | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-$(MAIN_OBJECT): $(MAIN_SOURCE) src/i2c.h src/uart.h Core/Inc/stm32f4_gpio.h Core/Inc/stm32f4_rcc.h | $(BUILD_DIR)
+$(MAIN_OBJECT): $(MAIN_SOURCE) src/i2c.h src/uart.h src/time.h ../adxl345/adxl345.h Core/Inc/stm32f4_gpio.h Core/Inc/stm32f4_rcc.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 $(I2C_OBJECT): $(I2C_SOURCE) src/i2c.h Core/Inc/stm32f4_i2c.h Core/Inc/stm32f4_gpio.h Core/Inc/stm32f4_rcc.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 $(UART_OBJECT): $(UART_SOURCE) src/uart.h Core/Inc/stm32f4_usart.h Core/Inc/stm32f4_gpio.h Core/Inc/stm32f4_rcc.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(TIME_OBJECT): $(TIME_SOURCE) src/time.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(ADXL345_OBJECT): $(ADXL345_SOURCE) ../adxl345/adxl345.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 $(ELF): $(OBJECTS) linker.ld | $(BUILD_DIR)

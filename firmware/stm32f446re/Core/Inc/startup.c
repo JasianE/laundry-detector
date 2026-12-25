@@ -12,6 +12,9 @@ extern int main(void);
 void Reset_Handler(void) __attribute__((noreturn));
 void Default_Handler(void) __attribute__((noreturn));
 
+/* Used unless another file defines SysTick_Handler, as src/time.c does. */
+void SysTick_Handler(void) __attribute__((weak, alias("Default_Handler"), noreturn));
+
 enum {
     CORE_VECTOR_COUNT = 16,
     STM32F446_IRQ_COUNT = 97,
@@ -31,7 +34,7 @@ const uintptr_t vector_table[VECTOR_COUNT] = {
     [11] = (uintptr_t)Default_Handler, /* SVCall */
     [12] = (uintptr_t)Default_Handler, /* Debug monitor */
     [14] = (uintptr_t)Default_Handler, /* PendSV */
-    [15] = (uintptr_t)Default_Handler, /* SysTick */
+    [15] = (uintptr_t)SysTick_Handler,
     [16 ... VECTOR_COUNT - 1] = (uintptr_t)Default_Handler
 };
 

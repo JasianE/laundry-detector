@@ -16,5 +16,6 @@
 | SDO | GND | Selects address 0x53 |
 | INT1, INT2 | Not connected | |
 
-GY-291 modules normally have pull-up resistors on SDA and SCL. If reads are
-unreliable, add 4.7 kOhm from each line to 3V3.
+This wiring works on the real board without extra resistors, because GY-291
+modules normally have pull-ups on SDA and SCL. If reads are unreliable, add
+4.7 kOhm from each line to 3V3.
