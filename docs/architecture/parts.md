@@ -1,7 +1,8 @@
 # Parts
 
 "Built" means written and passing in simulation or PC tests. The board firmware and
-sensor driver also work on a real board. The detector logic has not run on one yet.
+sensor driver also work on a real board. The detector logic and ESP32 firmware have not
+run on one yet.
 
 ## Hardware
 
@@ -11,7 +12,7 @@ sensor driver also work on a real board. The detector logic has not run on one y
 | ADXL345 on a GY-291 module | Measures acceleration on X, Y and Z | [Wiring](../../hardware/README.md) written |
 | Green LED (LD2, PA5) | Shows whether the sensor is answering | Used by `main.c` |
 | NUCLEO-L552ZE-Q | The earlier board. Its firmware only blinks an LED | Not being developed |
-| ESP32 | Would send the phone alert over Wi-Fi | Not started; [`firmware/esp32`](../../firmware/esp32) is empty |
+| ESP32-WROOM-32E | Sends the phone alert over Wi-Fi | [Firmware](../../firmware/esp32) written, not run on a real one |
 
 ### Pins and peripherals in use (F446RE)
 
@@ -52,6 +53,16 @@ serial speeds are calculated from it, so changing the clock means changing both.
 | `washer.c` | Turns one level a second into idle, running, spinning, maybe done or done | Built, not connected |
 | `test/test_detector.c` | Tests both with made-up data on a PC | Passing |
 
+## Phone alerts: `firmware/esp32`
+
+| File | Job | Status |
+| --- | --- | --- |
+| `main/main.c` | Answers the STM32, and sends a test alert when BOOT is pressed | Built, `DONE` handling run in an emulator |
+| `main/link_protocol.c` | Reads the STM32's messages and spots repeats | Built, tested on a PC |
+| `main/ntfy.c` | Sends one phone notification | Built, run in an emulator without HTTPS |
+| `main/wifi.c` | Joins Wi-Fi and reconnects | Built, never run |
+| `test/test_link_protocol.c` | Tests the message handling on a PC | Passing |
+
 ## Not written yet
 
-The application loop, alert sender and ESP32 firmware. They are described in [What's needed](whats-needed.md).
+The application loop, and the STM32's serial receive and alert sender. They are described in [What's needed](whats-needed.md).

@@ -10,7 +10,8 @@ The reasons behind the choices are in [`docs/decisions`](../decisions).
 
 **Status (2026-12-25):** the 100 Hz recorder works on a real board, including I2C,
 serial output and the ADXL345 driver. The vibration level and state machine have
-only been tested on a PC, with made-up data.
+only been tested on a PC, with made-up data. The ESP32 firmware has only run in an
+emulator, without Wi-Fi.
 
 ## The whole system
 
@@ -48,14 +49,15 @@ flowchart TD
 
     classDef built fill:#d3f0dc,stroke:#1a7f37,color:#0b3d1c
     classDef planned fill:#fff3cd,stroke:#9a6700,color:#4d3300,stroke-dasharray:5 4
-    class sensor,i2c,driver,main,uart,led,level,state built
-    class alert,esp,phone planned
+    class sensor,i2c,driver,main,uart,led,level,state,esp built
+    class alert,phone planned
 ```
 
 - The large box is the NUCLEO-F446RE board.
 - **Green** is built. **Yellow with a dashed border** is not written yet.
 - **Solid arrows** work in today's firmware. **Dashed arrows** are not connected
-  yet. The vibration level and state machine are built, but nothing calls them.
+  yet. The vibration level, state machine and ESP32 firmware are built, but nothing
+  uses them.
 
 ## What the firmware does today
 
@@ -86,7 +88,7 @@ sequenceDiagram
     end
     opt State is WASHER_DONE
         T->>A: send the alert
-        A-->>T: sent
+        A-->>T: sent, once the ESP32 answers OK
         T->>W: washer_alert_sent()
     end
 ```

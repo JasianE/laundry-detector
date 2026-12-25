@@ -1,0 +1,11 @@
+# Settings shared by everyone. Never put the Wi-Fi password or ntfy topic here:
+# this file is public. "idf.py menuconfig" saves those in sdkconfig, which git
+# ignores.
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# The program nearly fills the default 1 MB of app space. This gives 1.5 MB.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+
+# HTTPS runs in the main task and needs more than the default stack.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192

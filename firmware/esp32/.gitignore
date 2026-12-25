@@ -1,0 +1,6 @@
+# Both hold the Wi-Fi password and the ntfy topic
+sdkconfig
+sdkconfig.old
+build/
+
+*.exe

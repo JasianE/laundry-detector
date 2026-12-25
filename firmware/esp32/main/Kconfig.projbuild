@@ -1,0 +1,36 @@
+menu "Laundry alert"
+
+    config LAUNDRY_WIFI_SSID
+        string "Wi-Fi network name"
+        default ""
+        help
+            Must be a 2.4 GHz network. The ESP32 can't use 5 GHz.
+
+    config LAUNDRY_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            Leave empty for a network without a password.
+
+    config LAUNDRY_NTFY_TOPIC
+        string "ntfy topic"
+        default ""
+        help
+            Anyone who knows the topic can read and send alerts, so make it
+            long and hard to guess. Use letters, numbers, _ and - only.
+
+    config LAUNDRY_NTFY_SERVER
+        string "ntfy server"
+        default "https://ntfy.sh"
+
+    config LAUNDRY_LINK_RX_GPIO
+        int "Serial link: receive pin (from STM32 PA9)"
+        range 0 33
+        default 16
+
+    config LAUNDRY_LINK_TX_GPIO
+        int "Serial link: send pin (to STM32 PA10)"
+        range 0 33
+        default 17
+
+endmenu

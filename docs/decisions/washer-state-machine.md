@@ -45,4 +45,5 @@ If a new load starts first, it replaces the old alert.
   The recordings will show how long this washer's pauses are.
 - The state stays Spinning if the washer goes from a spin into washing without a
   30-second pause. This doesn't affect the alert.
-- The alert itself isn't written yet, and the recorder doesn't call this logic yet.
+- The [ESP32 firmware](esp32.md) can send the alert, but the STM32 doesn't ask it to
+  yet, and the recorder doesn't call this logic yet.

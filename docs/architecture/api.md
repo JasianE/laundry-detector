@@ -1,7 +1,8 @@
 # API
 
 The functions the firmware's modules offer today. This is a C API inside the
-firmware. There is no web or phone API.
+firmware. There is no web or phone API. The two chips talk with
+[text messages](#stm32-to-esp32-link).
 
 The header files are the reference. Update this page when one changes.
 
@@ -153,6 +154,14 @@ without readings.
 `washer_config` holds every threshold and time. The defaults are guesses until
 there are recordings of the real washer.
 
+## STM32 to ESP32 link
+
+Lines of text at 115200 baud. The STM32 sends `DONE 7`, and the ESP32 answers `OK 7` or
+`FAIL 7`. The [ESP32 README](../../firmware/esp32/README.md#messages) has the rules.
+
+The ESP32's own functions are in the headers in `firmware/esp32/main`.
+
 ## Gaps
 
-There is no API yet for alerts. Suggested functions are in [What's needed](whats-needed.md#software-to-write).
+The STM32 has no functions yet to receive serial data or send alerts. Suggested functions
+are in [What's needed](whats-needed.md#software-to-write).

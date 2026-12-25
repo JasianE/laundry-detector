@@ -11,6 +11,7 @@ A bare-metal STM32 project that will use an accelerometer to tell when a laundry
 - **GPIO and clock helpers:** direct register access, kept separate for each STM32 family
 - **I2C and serial (F446RE only):** a blocking I2C1 driver and a transmit-only USART2 driver
 - **[ADXL345 driver](firmware/adxl345):** sets up the accelerometer and reads it. It works on any board
+- **[ESP32 phone alerts](firmware/esp32):** sends a phone notification when the STM32 says a load is done. Not run on a real ESP32 yet
 - **Wiring:** [`hardware/README.md`](hardware/README.md)
 - **[Recording a wash](docs/recording.md):** how to save a full load's readings to a file
 - **How it all fits together:** [`docs/architecture`](docs/architecture), with a diagram, the current API, and what's still needed
@@ -21,6 +22,7 @@ A bare-metal STM32 project that will use an accelerometer to tell when a laundry
 | --- | --- |
 | NUCLEO-F446RE | [`firmware/stm32f446re`](firmware/stm32f446re) |
 | NUCLEO-L552ZE-Q | [`firmware/stm32l5`](firmware/stm32l5) |
+| ESP32-DevKitC-32E | [`firmware/esp32`](firmware/esp32) |
 
 ## Build and flash (NUCLEO-F446RE)
 
@@ -42,6 +44,8 @@ The green LED turns solid when readings are arriving. To see them, open the boar
 - [ ] Record vibration data from a real washer
 - [x] Washer state machine, tested with made-up data
 - [ ] Set its thresholds from the recordings and run it on the board
+- [x] ESP32 phone alert firmware, tested in an emulator
+- [ ] Test it on a real ESP32
 - [ ] Send an alert when a load is done
 
 See the [full plan](docs/plans/stm32-adxl345-port.md) for details.
