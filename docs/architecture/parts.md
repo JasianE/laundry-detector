@@ -1,0 +1,53 @@
+# Parts
+
+"Built" means written and passing in simulation or PC tests. Nothing has been
+confirmed on a real board yet.
+
+## Hardware
+
+| Part | Job | Status |
+| --- | --- | --- |
+| NUCLEO-F446RE | Runs the firmware. Has a built-in ST-LINK for flashing and USB serial | Current target |
+| ADXL345 on a GY-291 module | Measures acceleration on X, Y and Z | [Wiring](../../hardware/README.md) written |
+| Green LED (LD2, PA5) | Shows whether the sensor is answering | Used by `main.c` |
+| NUCLEO-L552ZE-Q | The earlier board. Its firmware only blinks an LED | Not being developed |
+| ESP32 | Would send the phone alert over Wi-Fi | Not started; [`firmware/esp32`](../../firmware/esp32) is empty |
+
+### Pins and peripherals in use (F446RE)
+
+| Pin | Peripheral | Connected to |
+| --- | --- | --- |
+| PB8 (D15) | I2C1 SCL | ADXL345 SCL |
+| PB9 (D14) | I2C1 SDA | ADXL345 SDA |
+| PA2 | USART2 TX | ST-LINK, then USB to the PC |
+| PA5 (D13) | GPIO output | Green LED |
+
+The chip runs from its internal 16 MHz clock, the default after reset. The I2C and
+serial speeds are calculated from it, so changing the clock means changing both.
+
+## Board firmware: `firmware/stm32f446re`
+
+| File | Job | Status |
+| --- | --- | --- |
+| `Core/Inc/startup.c` | Vector table. Prepares memory, then calls `main()` | Built |
+| `linker.ld` | Places code in 512 KB flash and data in 128 KB RAM | Built |
+| `Core/Inc/stm32f4_*.h` | Register layouts for clock, GPIO, I2C and USART, plus GPIO helpers | Built |
+| `src/i2c.c` | Reads and writes sensor registers. Has a limit on every wait and frees a stuck bus | Built |
+| `src/uart.c` | Prints text and numbers to the PC | Built |
+| `src/main.c` | Bring-up test, to be replaced by the real application loop | Built |
+
+`main.c` also holds the only ADXL345 code so far: the register addresses and a
+private `read_sensor()` function. That code will move into the driver.
+
+## Detector logic: `firmware/detector`
+
+| File | Job | Status |
+| --- | --- | --- |
+| `vibration.c` | Turns one second of readings into one shaking level in mg, without gravity | Built, not connected |
+| `washer.c` | Turns one level a second into idle, running, spinning, maybe done or done | Built, not connected |
+| `test/test_detector.c` | Tests both with made-up data on a PC | Passing |
+
+## Not written yet
+
+The ADXL345 driver, 100 Hz sampler, alert sender and ESP32 firmware. They are
+described in [What's needed](whats-needed.md).

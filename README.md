@@ -11,6 +11,7 @@ A bare-metal STM32 project that will use an accelerometer to tell when a laundry
 - **GPIO and clock helpers:** direct register access, kept separate for each STM32 family
 - **I2C and serial (F446RE only):** a blocking I2C1 driver and a transmit-only USART2 driver
 - **Wiring:** [`hardware/README.md`](hardware/README.md)
+- **How it all fits together:** [`docs/architecture`](docs/architecture), with a diagram, the current API, and what's still needed
 - **Why things are the way they are:** [`docs/decisions`](docs/decisions)
 - **[Detector logic](firmware/detector):** the vibration measurement and washer state machine, not connected to the firmware yet
 
