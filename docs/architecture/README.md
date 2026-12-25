@@ -4,6 +4,7 @@ How the laundry detector works, what each part does, and what is still missing.
 
 - [Parts](parts.md): every hardware and software part, and where its code is
 - [API](api.md): the C functions each module offers today
+- [PCB](pcb.md): what goes on the custom board and how to wire it (proposal)
 - [What's needed](whats-needed.md): the components and libraries still to add
 
 The reasons behind the choices are in [`docs/decisions`](../decisions).

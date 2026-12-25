@@ -19,3 +19,5 @@
 This wiring works on the real board without extra resistors, because GY-291
 modules normally have pull-ups on SDA and SCL. If reads are unreliable, add
 4.7 kOhm from each line to 3V3.
+
+For the custom board, see the [PCB plan](../docs/architecture/pcb.md).

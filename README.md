@@ -14,6 +14,7 @@ A bare-metal STM32 project that will use an accelerometer to tell when a laundry
 - **Wiring:** [`hardware/README.md`](hardware/README.md)
 - **[Recording a wash](docs/recording.md):** how to save a full load's readings to a file
 - **How it all fits together:** [`docs/architecture`](docs/architecture), with a diagram, the current API, and what's still needed
+- **[PCB plan](docs/architecture/pcb.md):** what goes on the custom board and how to wire it
 - **Why things are the way they are:** [`docs/decisions`](docs/decisions)
 - **[Detector logic](firmware/detector):** the vibration measurement and washer state machine, not connected to the firmware yet
 
