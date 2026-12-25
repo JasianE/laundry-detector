@@ -5,7 +5,7 @@ choices marked "suggested" are not decided yet.
 
 ## Software to write
 
-In the order they should be built, once the board test passes:
+In the order they should be built:
 
 | Part | Job | Suggested functions |
 | --- | --- | --- |
@@ -59,7 +59,6 @@ compiler such as `gcc` for the detector tests, and ESP-IDF once the ESP32 starts
 
 ## Still to find out
 
-- Do the ADXL345 driver and 100 Hz recorder work on the real board?
 - What do real loads look like? Every threshold is a guess until there are
   recordings at 100 readings a second.
 - Should the ESP32 only send alerts, or replace the STM32? This page assumes it

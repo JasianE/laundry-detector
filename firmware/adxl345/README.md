@@ -4,7 +4,8 @@ Sets up an ADXL345 accelerometer and reads it: 100 readings a second, +/-16 g,
 256 counts per g. It is plain C with no register access. The board supplies two
 I2C functions, as `src/main.c` in `firmware/stm32f446re` does.
 
-**Status:** passes PC tests and simulation, not yet tested with a real sensor.
+**Status:** works with a real sensor on a NUCLEO-F446RE. Recovery from errors has
+been tested only on a PC and in simulation.
 
 1. Call `adxl345_init()`.
 2. Call `adxl345_available()` at least every 0.3 s to see how many readings wait.

@@ -1,7 +1,7 @@
 # ADXL345 driver and recorder decisions
 
-2026-12-25. Status: passing in simulation and PC tests, not yet tested on a real
-board. The driver is in [`firmware/adxl345`](../../firmware/adxl345).
+2026-12-25. Status: working on a real NUCLEO-F446RE. Recovery from a loose wire or
+power loss has been tested only in simulation. The driver is in [`firmware/adxl345`](../../firmware/adxl345).
 
 **Let the sensor time the readings.** It measures 100 times a second on its own
 clock and queues up to 32 readings. The firmware empties the queue every
@@ -22,6 +22,16 @@ loss, the ADXL345 still answers but is back in standby with an empty queue.
 
 **The time on each line is when the STM32 read it.** It can be a few milliseconds
 late. Readings are evenly spaced, so use their order for precise timing.
+
+## Measured on the board
+
+30 readings in a row took 308 ms, so this sensor gives about 97 readings a second,
+not exactly 100. The steps were 10 ms, with a 12 ms step now and then as the two
+clocks drift apart. None were missing.
+
+One "second" of 100 readings is therefore about 1.03 s. That makes a 5-minute wait
+about 8 s longer, which doesn't matter for detecting the end of a load. Use the
+measured rate, not 100, to work out vibration frequencies from a recording.
 
 ## Known limit
 

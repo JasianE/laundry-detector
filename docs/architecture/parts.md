@@ -1,7 +1,7 @@
 # Parts
 
-"Built" means written and passing in simulation or PC tests. Only I2C, serial
-output and the LED have been confirmed on a real board.
+"Built" means written and passing in simulation or PC tests. The board firmware and
+sensor driver also work on a real board. The detector logic has not run on one yet.
 
 ## Hardware
 
