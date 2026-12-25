@@ -1,6 +1,6 @@
 # Serial output decisions
 
-Status: written and passing in simulation, not yet tested on a real board.
+Status: working on a real NUCLEO-F446RE (2026-12-24).
 
 **USART2 on PA2.** The Nucleo connects it to the ST-LINK, so readings reach the
 PC over the USB cable that also flashes the board. No extra hardware is needed.

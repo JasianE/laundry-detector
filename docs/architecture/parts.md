@@ -1,7 +1,7 @@
 # Parts
 
-"Built" means written and passing in simulation or PC tests. Nothing has been
-confirmed on a real board yet.
+"Built" means written and passing in simulation or PC tests. Only I2C, serial
+output and the LED have been confirmed on a real board.
 
 ## Hardware
 

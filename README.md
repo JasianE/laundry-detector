@@ -2,7 +2,7 @@
 
 A bare-metal STM32 project that will use an accelerometer to tell when a laundry load is done. There is no HAL: the startup code, linker script, and register access are all in this repo.
 
-**Status: in progress.** The firmware reads an ADXL345 100 times a second and prints every reading over USB serial, ready for recording a washer. It passes in simulation but has not run on a real board yet; that test is next.
+**Status: in progress.** The firmware reads an ADXL345 100 times a second and prints every reading over USB serial, ready for recording a washer. Reading the sensor over I2C and printing over serial work on a NUCLEO-F446RE. The 100-a-second version has only run in simulation; testing it on the board is next.
 
 ## What's here
 
@@ -33,8 +33,8 @@ make -C firmware/stm32f446re flash
 ## Roadmap
 
 - [x] Startup code, linker script, and LED blink
-- [ ] I2C communication (written, not yet tested on a board)
-- [ ] Serial output (written, not yet tested on a board)
+- [x] I2C communication
+- [x] Serial output
 - [ ] ADXL345 accelerometer driver and 100 Hz recorder (written, not yet tested on a board)
 - [ ] Record vibration data from a real washer
 - [x] Washer state machine, tested with made-up data

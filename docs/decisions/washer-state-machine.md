@@ -32,8 +32,8 @@ readings return. An alert can be late, but a loose wire can't cause one.
 
 **A perfectly constant reading counts as missing.** If the ADXL345 loses power
 briefly, it restarts in standby and repeats one value, which would look like a
-quiet washer. A working one should always show some noise. Check this on the
-board: a still sensor's numbers should flicker by a count or two.
+quiet washer. A working one always shows some noise: on the board, a still
+sensor's numbers flickered by a count or two.
 
 **Stay in Done until the alert is sent.** A failed Wi-Fi alert can be retried.
 If a new load starts first, it replaces the old alert.

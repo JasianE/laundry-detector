@@ -9,7 +9,8 @@ How the laundry detector works, what each part does, and what is still missing.
 The reasons behind the choices are in [`docs/decisions`](../decisions).
 
 **Status (2026-12-25):** the parts marked "built" have passed only in simulation
-or in tests on a PC. None has been confirmed on a real board yet.
+or in tests on a PC. Only I2C, serial
+output and the LED have been confirmed on a real board.
 
 ## The whole system
 
