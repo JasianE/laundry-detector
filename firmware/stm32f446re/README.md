@@ -1,21 +1,23 @@
 # STM32F446RE firmware
 
-Bare-metal code for the NUCLEO-F446RE. It reads an ADXL345 over I2C1 and shows
-the result on PA5, the board's green LD2 LED:
+Bare-metal code for the NUCLEO-F446RE. It reads an ADXL345 100 times a second and
+prints every reading, so a washer can be recorded on a PC. The green LED (LD2,
+PA5) shows how it is going:
 
 | LED | Meaning |
 | --- | --- |
-| Solid | The sensor is answering and its ID is correct |
+| Solid | Readings are arriving |
 | Fast blink | Nothing answers at address 0x53. Check the wiring |
-| Slow blink | Timeout, bus error, or an unexpected ID |
+| Slow blink | Timeout, bus error, or a device that isn't an ADXL345 |
 
-It also prints readings over the USB cable. Open the ST-LINK's COM port in a
-serial terminal at 115200 baud, 8 data bits, no parity, 1 stop bit. Each line is
-`x,y,z` in raw counts (256 per g), about 10 a second. Lines starting with `#`
-are messages.
+To see the readings, open the ST-LINK's COM port in a serial terminal at 115200
+baud, 8 data bits, no parity, 1 stop bit. Each line is `ms,x,y,z`: milliseconds
+since the start, then raw counts (256 per g). Lines starting with `#` are messages.
+If the sensor is unplugged, the firmware tries again every second.
 
-The I2C functions are declared in `src/i2c.h` and the serial ones in
-`src/uart.h`. You can also watch `i2c_test` in a debugger. Wiring is in [`hardware/README.md`](../../hardware/README.md).
+Each module in `src` has a header that describes it. The sensor driver is in
+[`firmware/adxl345`](../adxl345), and the wiring is in
+[`hardware/README.md`](../../hardware/README.md).
 
 Build with `make -C firmware/stm32f446re`; use `make -C firmware/stm32f446re flash` to program through the Nucleo board's onboard ST-LINK.
 

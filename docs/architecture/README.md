@@ -8,7 +8,7 @@ How the laundry detector works, what each part does, and what is still missing.
 
 The reasons behind the choices are in [`docs/decisions`](../decisions).
 
-**Status (2026-12-24):** the parts marked "built" have passed only in simulation
+**Status (2026-12-25):** the parts marked "built" have passed only in simulation
 or in tests on a PC. None has been confirmed on a real board yet.
 
 ## The whole system
@@ -23,25 +23,23 @@ flowchart TD
 
     subgraph board[" "]
         i2c["I2C driver<br/>i2c.c"]
-        main["Bring-up test<br/>main.c"]
+        driver["ADXL345 driver<br/>adxl345.c"]
+        main["100 Hz recorder<br/>main.c"]
         uart["Serial output<br/>uart.c"]
         led["Green LED"]
-        driver["ADXL345 driver"]
-        sampler["100 Hz sampler"]
         level["Vibration level<br/>vibration.c"]
         state["Washer state machine<br/>washer.c"]
         alert["Alert sender"]
     end
 
     sensor <-->|"I2C: PB8, PB9"| i2c
-    i2c -->|raw bytes| main
-    main -->|"x,y,z"| uart
+    i2c -->|raw bytes| driver
+    driver -->|"x,y,z"| main
+    main -->|"ms,x,y,z"| uart
     main -->|"OK or error"| led
     uart -->|USB cable| pc["PC serial terminal"]
 
-    i2c -.->|raw bytes| driver
-    driver -.->|"x,y,z"| sampler
-    sampler -.->|100 readings a second| level
+    main -.->|100 readings a second| level
     level -.->|one level a second| state
     state -.->|load is done| alert
     alert -.->|serial link| esp["ESP32 with Wi-Fi"]
@@ -49,8 +47,8 @@ flowchart TD
 
     classDef built fill:#d3f0dc,stroke:#1a7f37,color:#0b3d1c
     classDef planned fill:#fff3cd,stroke:#9a6700,color:#4d3300,stroke-dasharray:5 4
-    class sensor,i2c,main,uart,led,level,state built
-    class driver,sampler,alert,esp,phone planned
+    class sensor,i2c,driver,main,uart,led,level,state built
+    class alert,esp,phone planned
 ```
 
 - The large box is the NUCLEO-F446RE board.
@@ -60,21 +58,22 @@ flowchart TD
 
 ## What the firmware does today
 
-`main.c` is a bring-up test, not the finished application. About 10 times a second
-it checks the sensor's ID, reads X, Y and Z, prints them over USB, and sets the LED.
+`main.c` is a recorder, not the finished application. It prints all 100 readings a
+second over USB and sets the LED. If the sensor fails, it says why and tries again
+every second.
 
 ## What it will do
 
 ```mermaid
 sequenceDiagram
-    participant T as 100 Hz sampler
+    participant T as Main loop
     participant S as ADXL345 driver
     participant V as Vibration level
     participant W as State machine
     participant A as Alert sender
 
-    loop Every 10 ms
-        T->>S: read X, Y, Z
+    loop About 100 times a second
+        T->>S: adxl345_available(), adxl345_read()
         S-->>T: reading, or an error
         T->>V: vibration_add()
     end
@@ -100,7 +99,7 @@ The states and the times between them are in the
   startup, clock and pin code, which is not shared.
 - **The detector logic knows nothing about hardware.** It takes numbers and returns
   a state, so it can be tested on a PC.
-- **The ADXL345 driver will not contain STM32 addresses.** It will use the I2C
-  functions the board gives it.
+- **The ADXL345 driver contains no STM32 addresses.** It uses the I2C functions the
+  board gives it, so it can be tested on a PC too.
 - **An error is never treated as a quiet washer.** A loose wire can delay an alert,
   but must not cause one.

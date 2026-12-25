@@ -1,108 +1,125 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "adxl345.h"
 #include "i2c.h"
 #include "stm32f4_gpio.h"
+#include "time.h"
 #include "uart.h"
+
+/*
+ * Washer recorder. Prints every reading as ms,x,y,z at 100 a second, for saving
+ * to a file on a PC. Lines starting with # are messages.
+ *
+ * LED: solid       readings are arriving
+ *      fast blink  nothing answers at the sensor's address
+ *      slow blink  any other failure
+ */
 
 #define LED_PORT 0U  /* GPIOA */
 #define LED_PIN  5U  /* NUCLEO-F446RE green LD2 */
 
-#define ADXL345_ADDRESS       0x53U /* SDO connected to GND */
-#define ADXL345_DEVID         0x00U
-#define ADXL345_DEVID_VALUE   0xE5U
-#define ADXL345_POWER_CTL     0x2DU
-#define ADXL345_MEASURE       0x08U
-#define ADXL345_DATAX0        0x32U
+#define RETRY_MS       1000U
+#define FAST_BLINK_MS  100U
+#define SLOW_BLINK_MS  500U
+#define NO_READINGS_MS 200U /* Readings should arrive every 10 ms */
 
-/*
- * I2C bring-up test. Results go to the serial port (115200 baud) as x,y,z in raw
- * counts, about 10 lines a second. Lines starting with # are messages.
- * You can also watch this struct in a debugger, or use the LED:
- *   solid       the ADXL345 is answering
- *   fast blink  nobody answers at 0x53 (I2C_NACK)
- *   slow blink  any other failure
- */
-volatile struct {
-    i2c_status status;
-    uint8_t device_id;
-    int16_t x, y, z;    /* Raw counts, 256 per g */
-    uint32_t good_reads;
-    uint32_t bad_reads;
-} i2c_test;
-
-/* Temporary, clock-dependent delay for board bring-up only. */
-static void delay(volatile uint32_t cycles) {
-    while (cycles-- > 0U) {
-        __asm volatile ("nop");
-    }
+static int bus_read(uint8_t addr7, uint8_t reg, uint8_t *buf, uint8_t len) {
+    return (int)i2c1_read_regs(addr7, reg, buf, len);
 }
+
+static int bus_write(uint8_t addr7, uint8_t reg, uint8_t value) {
+    return (int)i2c1_write_reg(addr7, reg, value);
+}
+
+static const adxl345_bus sensor_bus = {bus_read, bus_write};
 
 static void set_led(bool on) {
     STM32F4_GPIO_PORT(LED_PORT)->BSRR = 1UL << (on ? LED_PIN : LED_PIN + 16U);
 }
 
-static void blink(uint32_t half_cycle) {
-    set_led(true);
-    delay(half_cycle);
-    set_led(false);
-    delay(half_cycle);
+static bool nothing_answered(const adxl345 *sensor, adxl345_status status) {
+    return status == ADXL345_BUS_ERROR && sensor->bus_error == (int)I2C_NACK;
 }
 
-/* The sensor sends each axis low byte first. */
-static int16_t to_int16(const uint8_t *bytes) {
-    return (int16_t)(uint16_t)(bytes[0] | ((uint32_t)bytes[1] << 8));
+static void print_failure(const adxl345 *sensor, adxl345_status status) {
+    if (nothing_answered(sensor, status)) {
+        uart2_write("# no answer from the ADXL345\r\n");
+    } else if (status == ADXL345_BUS_ERROR) {
+        uart2_write(sensor->bus_error == (int)I2C_TIMEOUT ? "# I2C timeout\r\n"
+                                                          : "# I2C bus error\r\n");
+    } else if (status == ADXL345_WRONG_ID) {
+        uart2_write("# the device that answered is not an ADXL345\r\n");
+    } else {
+        uart2_write("# the ADXL345 sent bad data\r\n");
+    }
 }
 
-static i2c_status read_sensor(void) {
-    uint8_t id = 0U;
-    i2c_status status = i2c1_read_regs(ADXL345_ADDRESS, ADXL345_DEVID, &id, 1U);
-    i2c_test.device_id = id;
-    if (status != I2C_OK || id != ADXL345_DEVID_VALUE) {
-        return status;
-    }
+/* Try once a second until the sensor starts, blinking the LED meanwhile. */
+static void start_sensor(adxl345 *sensor) {
+    while (1) {
+        (void)i2c1_init(); /* Frees a stuck bus. A failure shows up below. */
+        const adxl345_status status =
+            adxl345_init(sensor, &sensor_bus, ADXL345_ADDRESS_SDO_LOW);
+        if (status == ADXL345_OK) {
+            uart2_write("# sensor started\r\n");
+            set_led(true);
+            return;
+        }
 
-    /* Repeated every time so readings resume if the sensor loses power. */
-    status = i2c1_write_reg(ADXL345_ADDRESS, ADXL345_POWER_CTL, ADXL345_MEASURE);
-    if (status != I2C_OK) {
-        return status;
+        print_failure(sensor, status);
+        const uint32_t half_cycle =
+            nothing_answered(sensor, status) ? FAST_BLINK_MS : SLOW_BLINK_MS;
+        for (uint32_t waited = 0U; waited < RETRY_MS; waited += 2U * half_cycle) {
+            set_led(true);
+            time_wait_ms(half_cycle);
+            set_led(false);
+            time_wait_ms(half_cycle);
+        }
     }
-
-    uint8_t data[6];
-    status = i2c1_read_regs(ADXL345_ADDRESS, ADXL345_DATAX0, data, sizeof data);
-    if (status == I2C_OK) {
-        i2c_test.x = to_int16(&data[0]);
-        i2c_test.y = to_int16(&data[2]);
-        i2c_test.z = to_int16(&data[4]);
-    }
-    return status;
 }
 
-static void print_reading(void) {
-    uart2_write_int(i2c_test.x);
+static void print_reading(uint32_t now, const adxl345_reading *r) {
+    uart2_write_int((int32_t)now);
     uart2_write(",");
-    uart2_write_int(i2c_test.y);
+    uart2_write_int(r->x);
     uart2_write(",");
-    uart2_write_int(i2c_test.z);
+    uart2_write_int(r->y);
+    uart2_write(",");
+    uart2_write_int(r->z);
     uart2_write("\r\n");
 }
 
-static void print_failure(i2c_status status) {
-    switch (status) {
-    case I2C_OK:
-        uart2_write("# wrong device ID: ");
-        uart2_write_int(i2c_test.device_id);
-        uart2_write(", expected 229\r\n");
-        break;
-    case I2C_NACK:
-        uart2_write("# no answer from the ADXL345 at 0x53\r\n");
-        break;
-    case I2C_TIMEOUT:
-        uart2_write("# I2C timeout\r\n");
-        break;
-    default:
-        uart2_write("# I2C bus error\r\n");
-        break;
+/* Print readings until something goes wrong. */
+static void record(adxl345 *sensor) {
+    uint32_t last_reading = time_ms();
+
+    while (1) {
+        uint8_t count;
+        adxl345_status status = adxl345_available(sensor, &count);
+        if (status == ADXL345_OK && count >= ADXL345_FIFO_FULL) {
+            uart2_write("# too slow, some readings were lost\r\n");
+        }
+
+        for (; status == ADXL345_OK && count > 0U; count--) {
+            adxl345_reading reading;
+            status = adxl345_read(sensor, &reading);
+            if (status == ADXL345_OK) {
+                last_reading = time_ms();
+                print_reading(last_reading, &reading);
+            }
+        }
+
+        if (status != ADXL345_OK) {
+            print_failure(sensor, status);
+            return;
+        }
+        if (time_ms() - last_reading > NO_READINGS_MS) {
+            /* It answers but isn't measuring, so it probably lost power. */
+            uart2_write("# readings stopped, restarting the sensor\r\n");
+            return;
+        }
+        time_wait_ms(1U);
     }
 }
 
@@ -110,28 +127,13 @@ int main(void) {
     stm32f4_gpio_enable_clock(LED_PORT);
     stm32f4_gpio_set_mode(LED_PORT, LED_PIN, STM32F4_GPIO_OUTPUT);
 
+    time_init();
     uart2_init();
-    uart2_write("# laundry detector: x,y,z in raw counts, 256 per g\r\n");
+    uart2_write("# laundry detector: ms,x,y,z in raw counts, 256 per g\r\n");
 
-    (void)i2c1_init(); /* A failure here shows up in the first read. */
-
+    adxl345 sensor;
     while (1) {
-        const i2c_status status = read_sensor();
-        i2c_test.status = status;
-
-        if (status == I2C_OK && i2c_test.device_id == ADXL345_DEVID_VALUE) {
-            i2c_test.good_reads++;
-            set_led(true);
-            print_reading();
-            delay(160000U); /* About 0.1 s */
-            continue;
-        }
-
-        i2c_test.bad_reads++;
-        print_failure(status);
-        blink(status == I2C_NACK ? 80000U : 500000U);
-        if (status != I2C_OK && status != I2C_NACK) {
-            (void)i2c1_init();
-        }
+        start_sensor(&sensor);
+        record(&sensor);
     }
 }

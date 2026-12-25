@@ -1,6 +1,6 @@
 # What's needed
 
-What is missing between today's bring-up test and an alert on a phone. The
+What is missing between today's recorder and an alert on a phone. The
 choices marked "suggested" are not decided yet.
 
 ## Software to write
@@ -9,21 +9,14 @@ In the order they should be built, once the board test passes:
 
 | Part | Job | Suggested functions |
 | --- | --- | --- |
-| ADXL345 driver | Checks the ID, sets the rate and range, reads X, Y and Z | `adxl345_init()`, `adxl345_read()` |
-| Millisecond timer | Replaces the `delay()` loop, using the chip's built-in SysTick timer | `time_init()`, `time_ms()` |
-| 100 Hz sampler | Reads the sensor every 10 ms. Also used to record the washer | Part of `main.c` |
-| Application loop | Connects sampler, vibration level, state machine and alert | Replaces the test in `main.c` |
+| Application loop | Connects the readings, vibration level, state machine and alert | Replaces the recorder in `main.c` |
 | Alert sender | Tells the ESP32 a load is done and waits for it to confirm | `alert_send()` |
 | ESP32 firmware | Joins Wi-Fi and sends the phone notification | In `firmware/esp32` |
 
 Things to know when writing them:
 
-- **Sensor range.** The ADXL345 starts at ±2 g, and gravity can use up 1 g of that,
-  so a hard spin could go off the scale. Full-resolution ±16 g (`0x0B` in register
-  `0x31`) avoids this and still gives 256 counts per g, so nothing else changes.
-- **Sensor rate.** It already defaults to 100 readings a second.
-- **SysTick** needs its own handler in `startup.c`. Its slot currently points to
-  `Default_Handler`, which stops the program.
+- **A failed read** means calling `vibration_restart()`, and
+  `washer_sensor_missing()` for that second.
 - **The alert needs a reply.** `washer_alert_sent()` should be called only after
   the ESP32 confirms, so this serial link must receive as well as send. USART1 on
   PA9 (D8) and PA10 (D2) is free. `uart.c` only sends today.
@@ -66,7 +59,7 @@ compiler such as `gcc` for the detector tests, and ESP-IDF once the ESP32 starts
 
 ## Still to find out
 
-- Does the I2C and serial code work on the real board?
+- Do the I2C, serial and ADXL345 code work on the real board?
 - What do real loads look like? Every threshold is a guess until there are
   recordings at 100 readings a second.
 - Should the ESP32 only send alerts, or replace the STM32? This page assumes it

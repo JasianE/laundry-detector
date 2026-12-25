@@ -34,10 +34,15 @@ serial speeds are calculated from it, so changing the clock means changing both.
 | `Core/Inc/stm32f4_*.h` | Register layouts for clock, GPIO, I2C and USART, plus GPIO helpers | Built |
 | `src/i2c.c` | Reads and writes sensor registers. Has a limit on every wait and frees a stuck bus | Built |
 | `src/uart.c` | Prints text and numbers to the PC | Built |
-| `src/main.c` | Bring-up test, to be replaced by the real application loop | Built |
+| `src/time.c` | Millisecond clock, using the SysTick timer | Built |
+| `src/main.c` | Prints 100 readings a second for recording. Will become the application loop | Built |
 
-`main.c` also holds the only ADXL345 code so far: the register addresses and a
-private `read_sensor()` function. That code will move into the driver.
+## Sensor driver: `firmware/adxl345`
+
+| File | Job | Status |
+| --- | --- | --- |
+| `adxl345.c` | Sets up the ADXL345 and reads it, through the board's I2C functions | Built |
+| `test/test_adxl345.c` | Tests it against a pretend sensor on a PC | Passing |
 
 ## Detector logic: `firmware/detector`
 
@@ -49,5 +54,4 @@ private `read_sensor()` function. That code will move into the driver.
 
 ## Not written yet
 
-The ADXL345 driver, 100 Hz sampler, alert sender and ESP32 firmware. They are
-described in [What's needed](whats-needed.md).
+The application loop, alert sender and ESP32 firmware. They are described in [What's needed](whats-needed.md).

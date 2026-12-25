@@ -45,4 +45,4 @@ If a new load starts first, it replaces the old alert.
   The recordings will show how long this washer's pauses are.
 - The state stays Spinning if the washer goes from a spin into washing without a
   30-second pause. This doesn't affect the alert.
-- The 100 Hz sampler and the alert itself aren't written yet.
+- The alert itself isn't written yet, and the recorder doesn't call this logic yet.

@@ -9,6 +9,8 @@ The header files are the reference. Update this page when one changes.
 | --- | --- | --- |
 | [I2C](#i2c) | `firmware/stm32f446re/src/i2c.h` | Yes |
 | [Serial output](#serial-output) | `firmware/stm32f446re/src/uart.h` | Yes |
+| [ADXL345](#adxl345) | `firmware/adxl345/adxl345.h` | Yes |
+| [Time](#time) | `firmware/stm32f446re/src/time.h` | Yes |
 | [GPIO](#gpio) | `firmware/stm32f446re/Core/Inc/stm32f4_gpio.h` | Yes |
 | [Vibration level](#vibration-level) | `firmware/detector/vibration.h` | No |
 | [Washer state machine](#washer-state-machine) | `firmware/detector/washer.h` | No |
@@ -49,13 +51,50 @@ void uart2_write_int(int32_t value);
 
 Sends only; it can't receive. The speed is 115200 baud. End lines with `"\r\n"`.
 
-**What the PC receives:** `x,y,z` lines in raw counts, where 256 is 1 g. Lines
+**What the PC receives:** 100 `ms,x,y,z` lines a second. `ms` is the time since the
+start, and the rest are raw counts, where 256 is 1 g. Lines
 starting with `#` are messages. For example, with made-up values:
 
 ```
-# laundry detector: x,y,z in raw counts, 256 per g
-3,-5,251
+# laundry detector: ms,x,y,z in raw counts, 256 per g
+# sensor started
+22,3,-5,251
+32,4,-5,250
 ```
+
+## ADXL345
+
+```c
+adxl345_status adxl345_init(adxl345 *sensor, const adxl345_bus *bus, uint8_t addr7);
+adxl345_status adxl345_available(adxl345 *sensor, uint8_t *count);
+adxl345_status adxl345_read(adxl345 *sensor, adxl345_reading *reading);
+```
+
+| Function | What it does |
+| --- | --- |
+| `adxl345_init` | Checks the ID, sets 100 readings a second at ±16 g, and starts measuring. Call it again after an error or if readings stop |
+| `adxl345_available` | Says how many readings are waiting. 32 or more means some may be lost |
+| `adxl345_read` | Takes the oldest waiting reading, in raw counts (256 per g) |
+
+`adxl345_bus` holds the board's I2C read and write functions, which return 0 on
+success.
+
+| `adxl345_status` | Meaning |
+| --- | --- |
+| `ADXL345_OK` | It worked |
+| `ADXL345_BUS_ERROR` | The I2C function failed. Its code is in `sensor->bus_error` |
+| `ADXL345_WRONG_ID` | Something answered, but it isn't an ADXL345 |
+| `ADXL345_BAD_DATA` | A register held an impossible value |
+
+## Time
+
+```c
+void time_init(void);
+uint32_t time_ms(void);
+void time_wait_ms(uint32_t ms);
+```
+
+A millisecond clock. It wraps after 49 days, so compare times by subtracting them.
 
 ## GPIO
 
@@ -116,5 +155,4 @@ there are recordings of the real washer.
 
 ## Gaps
 
-There is no API yet for the sensor itself, for time, or for alerts. Suggested
-functions are in [What's needed](whats-needed.md#software-to-write).
+There is no API yet for alerts. Suggested functions are in [What's needed](whats-needed.md#software-to-write).
