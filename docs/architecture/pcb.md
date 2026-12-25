@@ -139,11 +139,13 @@ with "R2" in the name: their extra memory uses IO16. For the breadboard, the
 ESP32-DevKitC-32E is a development board with the same module family.
 
 To load firmware, hold the boot button, press and release reset, then let go of boot.
+After startup, the firmware uses the boot button to send a test alert, so keep it easy
+to reach.
 
 ### 5. STM32 to ESP32 link
 
-**Provisional: the ESP32 firmware is still being written, so check these pins against
-it before routing.**
+**These pins match the ESP32 firmware, but the link hasn't been tested on hardware.
+Try it on a breadboard before routing.** It runs at 115200 baud, 8N1.
 
 | Net | From | To |
 | --- | --- | --- |
