@@ -1,6 +1,7 @@
 # I2C decisions
 
-Status: written and passing in simulation, not yet tested on a real board.
+Status: reads the ADXL345 on a real NUCLEO-F446RE (2026-12-24). Recovery from a
+loose wire or stuck bus has been tested only in simulation.
 Applies to the NUCLEO-F446RE. The STM32L5 has a different I2C peripheral.
 
 **I2C instead of SPI.** It needs two signal wires, and SPI1's default clock pin
