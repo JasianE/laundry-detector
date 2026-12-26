@@ -9,7 +9,7 @@ sensor driver also work on a real board. The detector logic has not run on one y
 | --- | --- | --- |
 | NUCLEO-F446RE | Runs the firmware. Has a built-in ST-LINK for flashing and USB serial | Current target |
 | ADXL345 on a GY-291 module | Measures acceleration on X, Y and Z | [Wiring](../../hardware/README.md) written |
-| Green LED (LD2, PA5) | Shows whether the sensor is answering | Used by `main.c` |
+| Green LED (LD2, PA5) | Shows whether the sensor is answering | Set by `led.c` |
 | NUCLEO-L552ZE-Q | The earlier board. Its firmware only blinks an LED | Not being developed |
 | ESP32 | Would send the phone alert over Wi-Fi | Not started; [`firmware/esp32`](../../firmware/esp32) is empty |
 
@@ -29,13 +29,16 @@ serial speeds are calculated from it, so changing the clock means changing both.
 
 | File | Job | Status |
 | --- | --- | --- |
-| `Core/Inc/startup.c` | Vector table. Prepares memory, then calls `main()` | Built |
+| `src/startup.c` | Vector table. Prepares memory, then calls `main()` | Built |
 | `linker.ld` | Places code in 512 KB flash and data in 128 KB RAM | Built |
 | `Core/Inc/stm32f4_*.h` | Register layouts for clock, GPIO, I2C and USART, plus GPIO helpers | Built |
 | `src/i2c.c` | Reads and writes sensor registers. Has a limit on every wait and frees a stuck bus | Built |
 | `src/uart.c` | Prints text and numbers to the PC | Built |
 | `src/time.c` | Millisecond clock, using the SysTick timer | Built |
-| `src/main.c` | Prints 100 readings a second for recording. Will become the application loop | Built |
+| `src/led.c` | Turns the green LED on and off | Built |
+| `src/sensor.c` | Starts the ADXL345 over I2C1, retrying until it works, and reports failures | Built |
+| `src/recorder.c` | Prints 100 readings a second for recording | Built |
+| `src/main.c` | Sets everything up, then runs the sensor and recorder. Will become the application loop | Built |
 
 ## Sensor driver: `firmware/adxl345`
 

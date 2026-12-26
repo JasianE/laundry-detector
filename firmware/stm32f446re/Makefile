@@ -13,20 +13,27 @@ ELF := $(BUILD_DIR)/$(PROJECT).elf
 BIN := $(BUILD_DIR)/$(PROJECT).bin
 MAP := $(BUILD_DIR)/$(PROJECT).map
 
-STARTUP_SOURCE := Core/Inc/startup.c
+STARTUP_SOURCE := src/startup.c
 MAIN_SOURCE := src/main.c
+LED_SOURCE := src/led.c
+SENSOR_SOURCE := src/sensor.c
+RECORDER_SOURCE := src/recorder.c
 I2C_SOURCE := src/i2c.c
 UART_SOURCE := src/uart.c
 TIME_SOURCE := src/time.c
 ADXL345_SOURCE := ../adxl345/adxl345.c
 STARTUP_OBJECT := $(BUILD_DIR)/startup.o
 MAIN_OBJECT := $(BUILD_DIR)/main.o
+LED_OBJECT := $(BUILD_DIR)/led.o
+SENSOR_OBJECT := $(BUILD_DIR)/sensor.o
+RECORDER_OBJECT := $(BUILD_DIR)/recorder.o
 I2C_OBJECT := $(BUILD_DIR)/i2c.o
 UART_OBJECT := $(BUILD_DIR)/uart.o
 TIME_OBJECT := $(BUILD_DIR)/time.o
 ADXL345_OBJECT := $(BUILD_DIR)/adxl345.o
-OBJECTS := $(STARTUP_OBJECT) $(MAIN_OBJECT) $(I2C_OBJECT) $(UART_OBJECT) \
-           $(TIME_OBJECT) $(ADXL345_OBJECT)
+OBJECTS := $(STARTUP_OBJECT) $(MAIN_OBJECT) $(LED_OBJECT) $(SENSOR_OBJECT) \
+           $(RECORDER_OBJECT) $(I2C_OBJECT) $(UART_OBJECT) $(TIME_OBJECT) \
+           $(ADXL345_OBJECT)
 
 ARCH_FLAGS := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
 CPPFLAGS := -ICore/Inc -I../adxl345
@@ -52,7 +59,16 @@ $(BUILD_DIR):
 $(STARTUP_OBJECT): $(STARTUP_SOURCE) linker.ld | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-$(MAIN_OBJECT): $(MAIN_SOURCE) src/i2c.h src/uart.h src/time.h ../adxl345/adxl345.h Core/Inc/stm32f4_gpio.h Core/Inc/stm32f4_rcc.h | $(BUILD_DIR)
+$(MAIN_OBJECT): $(MAIN_SOURCE) src/led.h src/recorder.h src/sensor.h src/time.h src/uart.h ../adxl345/adxl345.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(LED_OBJECT): $(LED_SOURCE) src/led.h Core/Inc/stm32f4_gpio.h Core/Inc/stm32f4_rcc.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(SENSOR_OBJECT): $(SENSOR_SOURCE) src/sensor.h src/i2c.h src/led.h src/time.h src/uart.h ../adxl345/adxl345.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(RECORDER_OBJECT): $(RECORDER_SOURCE) src/recorder.h src/sensor.h src/time.h src/uart.h ../adxl345/adxl345.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 $(I2C_OBJECT): $(I2C_SOURCE) src/i2c.h Core/Inc/stm32f4_i2c.h Core/Inc/stm32f4_gpio.h Core/Inc/stm32f4_rcc.h | $(BUILD_DIR)

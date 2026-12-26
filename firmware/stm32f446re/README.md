@@ -15,7 +15,9 @@ baud, 8 data bits, no parity, 1 stop bit. Each line is `ms,x,y,z`: milliseconds
 since the start, then raw counts (256 per g). Lines starting with `#` are messages.
 If the sensor is unplugged, the firmware tries again every second.
 
-Each module in `src` has a header that describes it. The sensor driver is in
+`src/main.c` only sets things up and runs the main loop. Each other module in `src`
+has a header beside it that describes it. `Core/Inc` holds only the chip's register
+headers. The sensor driver is in
 [`firmware/adxl345`](../adxl345), and the wiring is in
 [`hardware/README.md`](../../hardware/README.md).
 

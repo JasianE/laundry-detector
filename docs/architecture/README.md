@@ -25,9 +25,9 @@ flowchart TD
     subgraph board[" "]
         i2c["I2C driver<br/>i2c.c"]
         driver["ADXL345 driver<br/>adxl345.c"]
-        main["100 Hz recorder<br/>main.c"]
+        main["100 Hz recorder<br/>main.c, sensor.c, recorder.c"]
         uart["Serial output<br/>uart.c"]
-        led["Green LED"]
+        led["Green LED<br/>led.c"]
         level["Vibration level<br/>vibration.c"]
         state["Washer state machine<br/>washer.c"]
         alert["Alert sender"]
@@ -59,9 +59,10 @@ flowchart TD
 
 ## What the firmware does today
 
-`main.c` is a recorder, not the finished application. It prints all 100 readings a
-second over USB and sets the LED. If the sensor fails, it says why and tries again
-every second.
+The firmware is a recorder, not the finished application. `main.c` sets things up,
+then repeats two steps: `sensor.c` starts the sensor, and `recorder.c` prints all 100
+readings a second over USB until something fails. If the sensor fails, it says why,
+blinks the LED and tries again every second.
 
 ## What it will do
 

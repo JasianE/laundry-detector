@@ -5,12 +5,15 @@ firmware. There is no web or phone API.
 
 The header files are the reference. Update this page when one changes.
 
-| Module | Header | Used by `main.c` today |
+| Module | Header | Used by the firmware today |
 | --- | --- | --- |
 | [I2C](#i2c) | `firmware/stm32f446re/src/i2c.h` | Yes |
 | [Serial output](#serial-output) | `firmware/stm32f446re/src/uart.h` | Yes |
 | [ADXL345](#adxl345) | `firmware/adxl345/adxl345.h` | Yes |
 | [Time](#time) | `firmware/stm32f446re/src/time.h` | Yes |
+| [LED](#led) | `firmware/stm32f446re/src/led.h` | Yes |
+| [Sensor](#sensor) | `firmware/stm32f446re/src/sensor.h` | Yes |
+| [Recorder](#recorder) | `firmware/stm32f446re/src/recorder.h` | Yes |
 | [GPIO](#gpio) | `firmware/stm32f446re/Core/Inc/stm32f4_gpio.h` | Yes |
 | [Vibration level](#vibration-level) | `firmware/detector/vibration.h` | No |
 | [Washer state machine](#washer-state-machine) | `firmware/detector/washer.h` | No |
@@ -95,6 +98,38 @@ void time_wait_ms(uint32_t ms);
 ```
 
 A millisecond clock. It wraps after 49 days, so compare times by subtracting them.
+
+## LED
+
+```c
+void led_init(void);
+void led_set(bool on);
+```
+
+The green LD2 on PA5. Call `led_init()` once before `led_set()`.
+
+## Sensor
+
+```c
+void sensor_start(adxl345 *sensor);
+void sensor_print_failure(const adxl345 *sensor, adxl345_status status);
+```
+
+Connects the portable ADXL345 driver to this board's I2C, serial port and LED.
+
+| Function | What it does |
+| --- | --- |
+| `sensor_start` | Tries once a second until the sensor starts, blinking the LED meanwhile. Call `led_init()`, `time_init()` and `uart2_init()` first |
+| `sensor_print_failure` | Prints why an ADXL345 driver call failed |
+
+## Recorder
+
+```c
+void recorder_run(adxl345 *sensor);
+```
+
+Prints every reading until something goes wrong, then returns. Call `sensor_start()`
+before calling it again.
 
 ## GPIO
 

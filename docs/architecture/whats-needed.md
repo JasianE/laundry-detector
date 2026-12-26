@@ -9,7 +9,7 @@ In the order they should be built:
 
 | Part | Job | Suggested functions |
 | --- | --- | --- |
-| Application loop | Connects the readings, vibration level, state machine and alert | Replaces the recorder in `main.c` |
+| Application loop | Connects the readings, vibration level, state machine and alert | Replaces `recorder_run()` in `main.c` |
 | Alert sender | Tells the ESP32 a load is done and waits for it to confirm | `alert_send()` |
 | ESP32 firmware | Joins Wi-Fi and sends the phone notification | In `firmware/esp32` |
 
