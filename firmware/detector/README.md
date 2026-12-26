@@ -3,8 +3,9 @@
 Decides when a load is done from accelerometer readings. It is plain C with no
 register access, so the same files run on either board and on a PC.
 
-**Status:** tested only with made-up data. It is not connected to the firmware
-yet, and every threshold is a guess until there are recordings of the washer.
+**Status:** tested with made-up data and 20 seconds of a real washer. The shaking
+threshold fits that clip. The spin threshold and all the times are still guesses
+until a whole load is recorded. It is not connected to the firmware yet.
 
 - `vibration.c` turns each second of readings into one level, in mg
   (thousandths of a g), with gravity removed.

@@ -18,15 +18,18 @@ thresholds will be set from these recordings.
 
 1. In PuTTY, under **Session**, choose Serial, the board's COM port and speed
    115200.
-2. Under **Session > Logging**, choose **Printable output** and a file name such as
-   `wash1.csv`. Then click **Open**.
+2. Under **Session > Logging**, choose **Printable output**. Click **Browse** and
+   save the file in your Documents folder, for example as `wash1.csv`. A name with
+   no folder can fail to save. Then click **Open**.
 3. Press the board's black reset button. The file should start with
    `# laundry detector` and `# sensor started`, and the green LED should be solid.
-4. Wait 5 minutes with the washer off, then start the load. This records what "off"
+4. Check that the file exists in Documents and is growing. If it isn't, look for a
+   write error in PuTTY's **Event Log** (right-click the title bar).
+5. Wait 5 minutes with the washer off, then start the load. This records what "off"
    looks like.
-5. Write down the time when the washer starts, fills, washes, drains, spins, pauses
+6. Write down the time when the washer starts, fills, washes, drains, spins, pauses
    and finishes. Also note the time you pressed reset, because `ms` counts from it.
-6. Keep recording for 10 minutes after it finishes, then close PuTTY.
+7. Keep recording for 10 minutes after it finishes, then close PuTTY.
 
 Record 3 to 5 loads of different sizes. Each hour is about 350,000 lines, or 8 MB.
 

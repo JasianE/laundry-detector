@@ -150,7 +150,7 @@ The states are `WASHER_IDLE`, `WASHER_RUNNING`, `WASHER_SPINNING`,
 `WASHER_MAYBE_DONE` and `WASHER_DONE`. `w.sensor_fault` is true after 10 seconds
 without readings.
 
-`washer_config` holds every threshold and time. The defaults are guesses until
+`washer_config` holds every threshold and time. Most defaults are guesses until
 there are recordings of the real washer.
 
 ## Gaps

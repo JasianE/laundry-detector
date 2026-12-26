@@ -1,6 +1,7 @@
 /*
- * Runs the detector on a PC with made-up data. These tests check the logic.
- * They cannot tell whether the thresholds suit a real washer.
+ * Runs the detector on a PC with made-up data and one short real recording.
+ * These tests check the logic. They cannot tell whether the thresholds suit a
+ * whole load.
  */
 #include <math.h>
 #include <stdio.h>
@@ -250,6 +251,48 @@ static void test_readings_to_alert(void) {
     CHECK(alerts == 1);
 }
 
+/*
+ * 20.7 s from a real washer: still for 1.8 s, a faint hum, then strong shaking
+ * that settles to a steady level. See docs/decisions/washer-state-machine.md.
+ */
+static void test_real_recording(void) {
+    FILE *file = fopen("test/first-recording.csv", "r");
+    CHECK(file != NULL);
+    if (file == NULL) {
+        return;
+    }
+
+    vibration v;
+    vibration_init(&v, 100U, 256U);
+    uint16_t levels[32];
+    uint32_t count = 0U;
+    int ms, x, y, z;
+    while (count < 32U && fscanf(file, "%d,%d,%d,%d", &ms, &x, &y, &z) == 4) {
+        if (vibration_add(&v, (int16_t)x, (int16_t)y, (int16_t)z, &levels[count]) ==
+            VIBRATION_READY) {
+            count++;
+        }
+    }
+    (void)fclose(file);
+
+    CHECK(count == 20U);
+    if (count != 20U) {
+        return;
+    }
+
+    washer w = new_washer();
+    for (uint32_t i = 0U; i < count; i++) {
+        /* Still and humming for the first 8 levels, moving for the other 12. */
+        CHECK((levels[i] >= washer_default_config.shaking_mg) == (i >= 8U));
+        run(&w, levels[i], 1U);
+    }
+    CHECK(w.state == WASHER_IDLE); /* Too short to count as a load */
+
+    /* If the last level had carried on, the load would have started. */
+    run(&w, levels[count - 1U], 18U);
+    CHECK(w.state == WASHER_RUNNING);
+}
+
 int main(void) {
     test_full_load();
     test_bumps_do_not_start_a_load();
@@ -261,6 +304,7 @@ int main(void) {
     test_unsent_alert();
     test_vibration_level();
     test_readings_to_alert();
+    test_real_recording();
     CHECK(strcmp(washer_state_name(WASHER_MAYBE_DONE), "maybe done") == 0);
     printf("%d checks, %d failed\n", checks, failures);
     return failures == 0 ? 0 : 1;

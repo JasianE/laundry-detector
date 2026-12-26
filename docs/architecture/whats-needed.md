@@ -59,7 +59,7 @@ compiler such as `gcc` for the detector tests, and ESP-IDF once the ESP32 starts
 
 ## Still to find out
 
-- What do real loads look like? Every threshold is a guess until there are
+- What do real loads look like? Most thresholds are guesses until there are
   [recordings](../recording.md).
 - Should the ESP32 only send alerts, or replace the STM32? This page assumes it
   only sends alerts.
