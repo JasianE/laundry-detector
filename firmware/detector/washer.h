@@ -30,7 +30,7 @@ typedef struct {
     uint16_t sensor_fault_s;    /* Missing readings before reporting a fault */
 } washer_config;
 
-/* Starting guesses, to be replaced using recordings of the real washer. */
+/* Tuned on one recorded fast wash. See docs/decisions/washer-state-machine.md. */
 extern const washer_config washer_default_config;
 
 typedef struct {

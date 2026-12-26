@@ -39,9 +39,10 @@ The green LED turns solid when readings are arriving. To see them, open the boar
 - [x] I2C communication
 - [x] Serial output
 - [x] ADXL345 accelerometer driver and 100 Hz recorder
-- [ ] Record vibration data from a real washer
-- [x] Washer state machine, tested with made-up data
-- [ ] Set its thresholds from the recordings and run it on the board
+- [x] Record a whole fast wash
+- [ ] Fix the sensor dropouts and record a whole 45-minute cycle
+- [x] Washer state machine, tested with made-up data and a real fast wash
+- [ ] Run it on the board
 - [ ] Send an alert when a load is done
 
 See the [full plan](docs/plans/stm32-adxl345-port.md) for details.

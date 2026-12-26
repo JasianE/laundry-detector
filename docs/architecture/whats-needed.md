@@ -59,7 +59,7 @@ compiler such as `gcc` for the detector tests, and ESP-IDF once the ESP32 starts
 
 ## Still to find out
 
-- What do real loads look like? Every threshold is a guess until there are
-  [recordings](../recording.md).
+- Do the detector's settings suit the 45-minute cycle? They come from one fast
+  wash, so it needs a [recording](../recording.md) too.
 - Should the ESP32 only send alerts, or replace the STM32? This page assumes it
   only sends alerts.
