@@ -50,7 +50,7 @@ serial speeds are calculated from it, so changing the clock means changing both.
 | --- | --- | --- |
 | `vibration.c` | Turns one second of readings into one shaking level in mg, without gravity | Built, not connected |
 | `washer.c` | Turns one level a second into idle, running, spinning, maybe done or done | Built, not connected |
-| `test/test_detector.c` | Tests both with made-up data on a PC | Passing |
+| `test/test_detector.c` | Tests both on a PC, with made-up data and real recordings | Passing |
 
 ## Not written yet
 

@@ -10,7 +10,7 @@ The reasons behind the choices are in [`docs/decisions`](../decisions).
 
 **Status (2026-12-25):** the 100 Hz recorder works on a real board, including I2C,
 serial output and the ADXL345 driver. The vibration level and state machine have
-only been tested on a PC, with made-up data.
+only been tested on a PC, with made-up data and recordings.
 
 ## The whole system
 

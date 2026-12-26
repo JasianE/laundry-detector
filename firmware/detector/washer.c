@@ -1,12 +1,12 @@
 #include "washer.h"
 
 const washer_config washer_default_config = {
-    .shaking_mg = 30U,
+    .shaking_mg = 9U,
     .spinning_mg = 150U,
-    .start_s = 30U,
-    .spin_s = 60U,
+    .start_s = 60U,
+    .spin_s = 30U,
     .pause_s = 30U,
-    .resume_s = 10U,
+    .resume_s = 5U,
     .done_s = 300U,
     .done_without_spin_s = 1800U,
     .sensor_fault_s = 10U,

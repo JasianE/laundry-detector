@@ -38,34 +38,61 @@ sensor's numbers flickered by a count or two.
 **Stay in Done until the alert is sent.** A failed Wi-Fi alert can be retried.
 If a new load starts first, it replaces the old alert.
 
-## What the first recording shows
+## What the recordings show
 
-2026-12-26. The log file wasn't saved, so this is the 20.7 seconds that could be
-copied from the PuTTY window, about 35 minutes after the board was reset. It is
-in [`first-recording.csv`](../../firmware/detector/test/first-recording.csv).
+2026-12-26, from two recordings of the same washer. Times are since the board
+was reset.
 
-| Part of the clip | Level |
+| Fast wash, whole load | Level |
 | --- | --- |
-| Still, first 1.8 s | 5 mg |
-| Faint constant hum, to about 5 s | 11 to 13 mg |
-| Shaking begins, to about 8 s | 20 to 25 mg |
-| Strong shaking, about 4 s | 132 to 240 mg |
-| Steady shaking, last 8 s | 49 to 60 mg |
+| Off, 15 minutes after the load | 4 to 6 mg, 8 at most |
+| Tumbling and humming | 9 to 18 mg |
+| Medium spin, 40 seconds | 40 mg |
+| Short bursts, up to 7 seconds | 70 to 215 mg |
+| Final spin, 25:11 to 27:03 | about 220 mg |
 
-**Keep the shaking threshold at 30 mg.** It is over twice the still and humming
-levels, and well under the steady shaking.
+The other is a [20-second clip](../../firmware/detector/test/first-recording.csv)
+of a longer cycle, from the only part of that log that survived. It reads 5 mg
+still, 11 to 13 mg humming, up to 240 mg for a few seconds, then a steady 50 mg.
 
-**Leave the spin threshold at 150 mg for now, but expect it to change.** Only
-three seconds in the clip reach it, and a spin needs 60. The steady shaking is
-well below it. The shaking pattern repeats about 5 times a second and is slowly
-speeding up when the clip ends, which looks like a drum ramping up to a spin. The
-clip stops too soon to show how hard the full spin shakes. If that is also near
-50 mg, the spin would be missed and the alert would wait for 30 quiet minutes.
+**Shaking starts at 9 mg, not 30.** At 30, most of the wash counted as quiet. The
+detector still got the fast wash right, but a long enough spin in the middle would
+have set off the alert about 5 minutes before the washer stopped. At 9, the longest quiet
+stretch inside the load is 104 seconds, well under the 5 minutes needed.
+
+**A load starts after 60 seconds of shaking, not 30.** The lower shaking level is
+easier to reach by accident, and starting late doesn't change the alert.
+
+**A spin takes 30 seconds, not 60.** The strong bursts last 7 seconds at most and
+the final spin lasts almost 2 minutes, so 30 separates them. A shorter time also
+leaves more room for a sensor dropout during the spin.
+
+**5 seconds of shaking ends a quiet spell, not 10.** Early in the wash the drum
+turns for 7 to 10 seconds at a time. At 10, that could add up to a false quiet
+spell. A one-second bump still doesn't count.
+
+**Strong shaking stays at 150 mg and the quiet wait stays at 5 minutes.** The final
+spin is well over 150. The wait could be shorter for this load, but the pauses in
+the 45-minute cycle aren't known yet.
+
+**Sensor dropouts.** The sensor stopped answering for about 2.5 minutes in all,
+once for 43 seconds. It dropped out while the washer was off too, so shaking isn't
+the only cause. No dropout caused a false alert, and the alert came at 32:11, about
+5 minutes after the washer stopped. In simulation, putting the worst two minutes of
+dropouts elsewhere in the load never caused an early alert, but could:
+
+- delay the alert by about 7 minutes at most, if they came during the quiet wait
+- hide the final spin, so the alert would wait for 30 quiet minutes
+
+The dropouts need fixing in the wiring. The longest one also hid a fast spin that
+was seen by eye at about 12 minutes.
 
 ## Still open
 
-- The spin threshold and all the times are guesses. Set them from recordings of
-  whole loads.
+- The settings come from one fast wash. Check them against a whole 45-minute cycle,
+  whose spin may be weaker: the clip's steady 50 mg would not count as a spin.
+- Moving the washer or sensor about for a minute can look like a load, and would
+  cause an alert 30 quiet minutes later.
 - If a pause after a middle spin lasts over 5 minutes, the alert comes early.
   The recordings will show how long this washer's pauses are.
 - The state stays Spinning if the washer goes from a spin into washing without a
